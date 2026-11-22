@@ -1,7 +1,7 @@
 services:
   server:
     # Pinned to an exact release; .github/workflows/update-apps.yml bumps it.
-    image: ghcr.io/tofatv/tofa:0.13.3@sha256:0d1c6192dea84da61abd56e84ef60bd7948b517e3622ab8a88ff9345bf1cff32
+    image: ghcr.io/tofatv/tofa:0.14.0@sha256:b85c7a8658168e1041ac548b23616e39563dc47a4d95636b151ffcf6baadbbe2
     init: true
     restart: unless-stopped
     # Tofa recommends 512m for its embedded database (Docker's default is 64m).
