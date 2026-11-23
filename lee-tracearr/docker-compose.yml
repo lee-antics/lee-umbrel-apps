@@ -1,0 +1,72 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: lee-tracearr_server_1
+      APP_PORT: 3000
+      # Tracearr has its own accounts, and the mobile app talks to it directly.
+      PROXY_AUTH_ADD: "false"
+
+  server:
+    # Pinned to an exact release; .github/workflows/update-apps.yml bumps it.
+    image: ghcr.io/connorgallopo/tracearr:3.2.1@sha256:6bcaf17c012b4fe11b898f343244af19b3c87b7847bdc652897e2c9781465f2c
+    restart: unless-stopped
+    # The image runs as uid 1001; umbrelOS owns app data as 1000.
+    user: "1000:1000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      TZ: Australia/Sydney
+      DATABASE_URL: postgres://tracearr:${APP_TRACEARR_DB_PASSWORD}@db:5432/tracearr
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${APP_TRACEARR_JWT_SECRET}
+      COOKIE_SECRET: ${APP_TRACEARR_COOKIE_SECRET}
+      CORS_ORIGIN: "*"
+      # Requests arrive through umbrelOS's app proxy.
+      TRUST_PROXY: "true"
+      LOG_LEVEL: info
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ${APP_DATA_DIR}/data/backup:/data/backup
+      - ${APP_DATA_DIR}/data/images:/data/tracearr/image-cache
+
+  db:
+    # TimescaleDB on PostgreSQL 18, as in Tracearr's docker-compose.pg18.yml.
+    image: timescale/timescaledb-ha:pg18.4-ts2.29.1@sha256:26a7598a17939878a388864a8faea56f4b90558163b28cfa0e73600091689c82
+    restart: unless-stopped
+    shm_size: 512mb
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    command: postgres -c timescaledb.license=timescale -c timescaledb.max_tuples_decompressed_per_dml_transaction=100000 -c max_locks_per_transaction=4096 -c timescaledb.telemetry_level=off -c max_connections=150
+    environment:
+      POSTGRES_USER: tracearr
+      POSTGRES_PASSWORD: ${APP_TRACEARR_DB_PASSWORD}
+      POSTGRES_DB: tracearr
+      TZ: Australia/Sydney
+    # The image runs as postgres (uid 1000). initdb creates pgdata/data itself,
+    # inside the mounted folder, so the folder's .gitkeep doesn't get in its way.
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/home/postgres/pgdata
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracearr"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8.4.1-alpine@sha256:e55195a3afbb812a14306909caad6583a1ab6c79f393f53490e42cb2111084a9
+    restart: unless-stopped
+    user: "1000:1000"
+    command: redis-server --appendonly yes
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

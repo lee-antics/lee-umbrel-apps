@@ -22,6 +22,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -36,6 +37,8 @@ APPS = {
                    {"github": "henrygd/beszel"}),
     "lee-recyclarr": ("Recyclarr", ["ghcr.io/recyclarr/recyclarr"],
                       {"github": "recyclarr/recyclarr"}),
+    "lee-tracearr": ("Tracearr", ["ghcr.io/connorgallopo/tracearr"],
+                     {"github": "connorgallopo/Tracearr"}),
 }
 MAX_NOTES = 10  # bullets per release section; the rest are left to the linked page
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
@@ -72,7 +75,15 @@ class Registry:
         self.token = json.load(get(token_url))["token"]
 
     def tags(self):
-        return json.load(get(f"{self.api}/{self.repo}/tags/list?n=1000", self.token))["tags"]
+        """All tags, following the registry's pagination (ghcr.io returns at
+        most 1000 per page, in no particular order)."""
+        tags, url = [], f"{self.api}/{self.repo}/tags/list?n=1000"
+        while url:
+            resp = get(url, self.token)
+            tags += json.load(resp)["tags"] or []
+            link = re.search(r"<([^>]+)>;\s*rel=\"next\"", resp.headers.get("Link", ""))
+            url = urllib.parse.urljoin(url, link.group(1)) if link else None
+        return tags
 
     def digest(self, tag):
         """The tag's manifest digest, or None if the tag doesn't exist."""

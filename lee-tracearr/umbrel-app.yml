@@ -1,0 +1,31 @@
+manifestVersion: 1
+id: lee-tracearr
+storage:
+  dataRoot: data
+name: Tracearr
+tagline: Monitoring for Plex, Jellyfin, Emby and Tofa
+category: media
+version: "3.2.1"
+port: 3030
+description: >-
+  Tracearr watches your media servers in real time: who is streaming what,
+  from where and on which device, with full session history, statistics and
+  a combined library across servers. Rules can flag account sharing, such as
+  impossible travel or too many streams at once, and send notifications.
+  Connect Plex by signing in with your Plex account; Jellyfin and Emby with
+  an API key; Tofa by signing in or with an API key. Give each server's LAN
+  IP address and port (a media server on this Umbrel is at the Umbrel's IP).
+  Back up from Tracearr's own settings; backups are saved in the app's
+  data/backup folder.
+developer: connorgallopo
+website: https://tracearr.com
+submitter: lee-antics
+support: https://github.com/connorgallopo/Tracearr/issues
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+icon: https://raw.githubusercontent.com/connorgallopo/Tracearr/main/assets/logo.png
+repo: https://github.com/lee-antics/lee-umbrel-apps
+gallery: []
+releaseNotes: First release of Tracearr in this store.

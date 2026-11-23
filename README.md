@@ -26,6 +26,12 @@ To add it: umbrelOS → App Store → ⋯ → Community App Stores → paste
   `http://sonarr_server_1:8989`. Keep these files out of this repo; they hold
   API keys.
 
+- **Tracearr** (`lee-tracearr`): real-time monitoring and history for Plex,
+  Jellyfin, Emby and Tofa, with account-sharing rules. Runs with its own
+  TimescaleDB and Redis. Add servers by their LAN IP and port; Tofa on this
+  Umbrel is at the Umbrel's IP, port 33333. Back up from Tracearr's settings;
+  backups land in the app's `data/backup` folder.
+
 ## Updates
 
 `.github/workflows/update-apps.yml` runs daily. When an app's upstream
