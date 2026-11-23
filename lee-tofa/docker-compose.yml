@@ -10,6 +10,27 @@ services:
     network_mode: host
     # GPU access (hardware transcoding) comes from the GPU permission in
     # umbrel-app.yml; umbrelOS adds /dev/dri and its groups at install.
+    #
+    # Hardening. Tofa's entrypoint starts as root only to fix ownership of
+    # /data, then drops to the unprivileged "tofa" user (uid 1000) with
+    # no-new-privs before the server starts. These limits apply to that root
+    # step and cap what any process in the container could ever regain:
+    #   CHOWN, DAC_OVERRIDE, FOWNER - repair /data ownership, create /data/tmp
+    #   SETUID, SETGID              - the drop to uid 1000 (setpriv)
+    #   KILL                        - init (root) signalling the uid 1000 server
+    # Everything else (NET_RAW, MKNOD, SYS_CHROOT, ...) is dropped, which
+    # matters more here because the container shares the host's network.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
+      - KILL
     volumes:
       - ${APP_DATA_DIR}/data:/data
       - ${UMBREL_ROOT}/home/Videos:/media:ro

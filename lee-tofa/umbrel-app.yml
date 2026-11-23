@@ -20,7 +20,7 @@ folderAccess:
 name: Tofa
 tagline: Your personal media server
 category: media
-version: "0.14.0"
+version: "0.14.0-1"
 port: 33333
 description: >-
   Tofa streams your own movie and TV library, with hardware-accelerated
@@ -48,6 +48,8 @@ permissions:
 nativeTlsHostnameSuffixes:
   - connect.tofa.tv
 releaseNotes: >-
+  Package update: Tofa now runs with only the Linux permissions it needs, and nothing in the container can regain root.
+
   Tofa 0.14.0:
     Background work:
       - Background work has one home now, Settings, Background work. Background hours decide when heavy work such as seek previews, intro detection and Zoom to Fill runs, and Speed on the Libraries page decides how hard it works. Pause while someone watches and Pause while someone browses live there too.
