@@ -5,7 +5,7 @@ storage:
 name: Tracearr
 tagline: Monitoring for Plex, Jellyfin, Emby and Tofa
 category: media
-version: "3.2.1"
+version: "3.3.0"
 port: 3030
 description: >-
   Tracearr watches your media servers in real time: who is streaming what,
@@ -28,4 +28,28 @@ defaultPassword: ""
 icon: https://raw.githubusercontent.com/connorgallopo/Tracearr/main/assets/logo.png
 repo: https://github.com/lee-antics/lee-umbrel-apps
 gallery: []
-releaseNotes: First release of Tracearr in this store.
+releaseNotes: >-
+  Tracearr 3.3.0:
+    New:
+      - Profiles on tofa and Silo: plays and downloads record the profile, Silo requests too, and History filters by profile
+      - A play from a profile other than the account's main one shows that profile's picture on the account avatar
+      - The user page splits plays and watch time by profile when the account has played on more than one
+      - Stream notifications, the public API, Downloads and media History also show a profile that isn't the account's main one
+      - Plays on tofa from before updating pick up their profile from tofa's watch history after the first user sync
+      - Silo servers: live sessions, library, history import, downloads, CPU and memory, and Silo's own requests
+      - Add a Silo server with a code approved in Silo or with an API key; members sign in with their Silo account
+    Improved:
+      - History and the user page hide Quality and Progress when the table is too narrow; turning one on in Columns keeps it
+      - Background maintenance no longer decompresses and rewrites old history it doesn't change, cutting disk writes
+    Fixes:
+      - History imports no longer skip the plays of an account merged into another on the same server as unknown user
+      - After a Plex rebuild, imported plays no longer show under another show, and updating repairs the ones that did
+    Notes:
+      - The Plex link repair holds back where many imported plays look mislinked; run it in Settings → Data → Jobs
+      - Silo support isn't an endorsement. Silo is pre-release with no tagged releases yet, and its API still changes
+      - Silo changes land fast, often dozens of commits a day, so a Silo update can break support until Tracearr catches up
+      - A Silo server's version shows as its build id, and Tracearr doesn't check it for updates
+      - Posters and uploaded avatars from a Silo server that keeps its artwork in S3 or R2 don't show in Tracearr yet
+
+
+  Full release notes can be found at https://github.com/connorgallopo/Tracearr/releases/tag/v3.3.0
