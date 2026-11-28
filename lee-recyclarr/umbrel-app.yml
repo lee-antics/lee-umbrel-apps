@@ -5,7 +5,7 @@ storage:
 name: Recyclarr
 tagline: Sync TRaSH Guides profiles to Radarr and Sonarr
 category: media
-version: "8.8.1-2"
+version: "9.0.0"
 port: 8095
 description: >-
   Recyclarr keeps the custom formats, quality profiles, quality sizes and
@@ -25,4 +25,5 @@ defaultPassword: ""
 icon: https://recyclarr.dev/img/recyclarr.png
 repo: https://github.com/lee-antics/lee-umbrel-apps
 gallery: []
-releaseNotes: The status page shows just the info, warning and error lines of the latest sync.
+releaseNotes: >-
+  Recyclarr 9.0.0.
