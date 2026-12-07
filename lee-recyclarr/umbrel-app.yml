@@ -5,7 +5,7 @@ storage:
 name: Recyclarr
 tagline: Sync TRaSH Guides profiles to Radarr and Sonarr
 category: media
-version: "9.0.0"
+version: "9.0.0-1"
 port: 8095
 description: >-
   Recyclarr keeps the custom formats, quality profiles, quality sizes and
@@ -26,4 +26,5 @@ icon: https://recyclarr.dev/img/recyclarr.png
 repo: https://github.com/lee-antics/lee-umbrel-apps
 gallery: []
 releaseNotes: >-
-  Recyclarr 9.0.0.
+  Fixes Recyclarr 9 not starting. It now runs as a server with its own API
+  key, keeps the daily 4am sync, and the status page reads the new logs.

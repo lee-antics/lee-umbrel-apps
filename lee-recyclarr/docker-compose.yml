@@ -10,16 +10,27 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     environment:
-      # Cron mode: no sync on start, one sync a day.
-      CRON_SCHEDULE: "0 4 * * *"
+      # Required by the Recyclarr server since v9; derived in exports.sh.
+      RECYCLARR_API_KEY: ${APP_RECYCLARR_API_KEY}
       TZ: Australia/Sydney
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
+    # The server reads its schedule only from settings.yml (default: midnight).
+    # Add the daily 4am sync unless the file already has a server section.
+    command:
+      - /bin/sh
+      - -c
+      - |
+        if ! grep -q '^server:' /config/settings.yml 2>/dev/null; then
+          printf '\nserver:\n  schedule:\n    cron: 0 4 * * *\n' >> /config/settings.yml
+        fi
+        exec recyclarr-server
 
   web:
-    # Status page: the info, warning and error lines of the latest sync,
-    # refreshed every minute. Only the generated page is served, never the
-    # config folder (it holds API keys).
+    # Status page: the latest info, warning and error lines of the server's
+    # logs, without web request and scheduler noise, refreshed every minute.
+    # Only the generated page is served, never the config folder (it holds API
+    # keys).
     image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
     restart: unless-stopped
     user: "1000:1000"
@@ -31,17 +42,20 @@ services:
       - |
         mkdir -p /tmp/www
         while true; do
-          log=$$(find /config/logs -name '*.debug.log' 2>/dev/null | xargs -r ls -t | head -1)
+          lines=$$(find /config/logs/server -name '*.debug.log' 2>/dev/null | sort | xargs -r cat |
+            grep -E '^\[[0-9: -]+ (INF|WRN|ERR|FTL)\]' |
+            grep -vE 'INF\] (HTTP |Execut(ing|ed) endpoint|.*(Quartz|Scheduler|JobStore|JobFactory|thread pool|job store)|Adding [0-9]+ jobs|Application |Hosting environment|Content root|API |Management )' |
+            tail -n 300 | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
           {
             echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="60">'
             echo '<title>Recyclarr</title><body style="font:14px ui-monospace,monospace;margin:16px;background:#111;color:#ddd">'
-            echo '<h1 style="font:600 20px system-ui">Recyclarr</h1><p>Syncs daily at 4am (Sydney).</p>'
-            if [ -n "$$log" ]; then
-              echo "<p>Latest log: $${log#/config/}</p><pre style=\"white-space:pre-wrap\">"
-              grep -E '^\[[0-9:]+ (INF|WRN|ERR|FTL)\]' "$$log" | tail -n 300 | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'
+            echo '<h1 style="font:600 20px system-ui">Recyclarr</h1><p>Syncs daily at 4am (Sydney). Latest lines are at the bottom.</p>'
+            if [ -n "$$lines" ]; then
+              echo '<pre style="white-space:pre-wrap">'
+              printf '%s\n' "$$lines"
               echo '</pre>'
             else
-              echo '<p>No sync has run yet.</p>'
+              echo '<p>Nothing logged yet.</p>'
             fi
           } > /tmp/www/index.html.new && mv /tmp/www/index.html.new /tmp/www/index.html
           sleep 60
