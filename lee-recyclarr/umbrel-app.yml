@@ -5,7 +5,7 @@ storage:
 name: Recyclarr
 tagline: Sync TRaSH Guides profiles to Radarr and Sonarr
 category: media
-version: "9.0.0-1"
+version: "9.1.0"
 port: 8095
 description: >-
   Recyclarr keeps the custom formats, quality profiles, quality sizes and
@@ -26,5 +26,30 @@ icon: https://recyclarr.dev/img/recyclarr.png
 repo: https://github.com/lee-antics/lee-umbrel-apps
 gallery: []
 releaseNotes: >-
-  Fixes Recyclarr 9 not starting. It now runs as a server with its own API
-  key, keeps the daily 4am sync, and the status page reads the new logs.
+  Recyclarr 9.1.0:
+    Added:
+      - Web UI: See what needs attention, manage and sync Sonarr and Radarr instances, and see what each
+      - Server: `RECYCLARR_AUTH_DISABLED=true` turns off web UI sign-in and the API key, for networks that
+      - Config: `enabled: false` on an instance leaves it out of scheduled syncs and syncs that name no
+      - Docker: Container arguments such as `recyclarr sync` run that command once and exit, for cron jobs
+      - Helm: `controller.kind: CronJob` syncs on a schedule without keeping a server running
+      - Server: `--help` and `--version` options
+      - CLI: Sync output lists, per instance, the custom formats, quality profiles, and other settings
+      - Helm: Alert rules, a Grafana dashboard, StatefulSet support, pod scheduling gates, and restoring
+      - Helm: Settings for web UI sign-in and an optional Ingress or HTTPRoute that opens the web UI
+      - API: Add, change, and delete instances and test their connections
+      - …and 3 more
+    Changed:
+      - CLI: Commands show their normal output when it is piped, redirected, or run through `docker exec`
+      - API: The `/scalar` reference page remembers the API key you enter and no longer calls Scalar's
+      - Server: A broken instance no longer stops the server from starting or rejects a whole config edit.
+      - Server: A guide or template update that breaks an instance no longer holds back updates from other
+    Deprecated:
+      - API: The `errors` field in error responses; use `problems` instead. It will be removed in the next
+    Fixed:
+      - Server: Command-line arguments could set any setting, including directories and the API key.
+      - Config: Two instances with the same `base_url` were not detected when one differed only by a
+      - Server: Startup failed while moving sync state out of a nested `state` folder that an earlier
+
+
+  Full release notes can be found at https://github.com/recyclarr/recyclarr/releases/tag/v9.1.0
