@@ -8,7 +8,7 @@ services:
 
   server:
     # Pinned to an exact release; .github/workflows/update-apps.yml bumps it.
-    image: ghcr.io/connorgallopo/tracearr:3.3.2@sha256:24867d9309da7660e04c9beabbc19f740b3a85ca1b79cb6171b71b0b493cd976
+    image: ghcr.io/connorgallopo/tracearr:3.3.3@sha256:9c5e8eda9bf4e7578b5d46fc88a2d33394ec33aec29115d7aed5d18fc38f01cb
     restart: unless-stopped
     # The image runs as uid 1001; umbrelOS owns app data as 1000.
     user: "1000:1000"

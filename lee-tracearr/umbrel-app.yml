@@ -5,7 +5,7 @@ storage:
 name: Tracearr
 tagline: Monitoring for Plex, Jellyfin, Emby and Tofa
 category: media
-version: "3.3.2"
+version: "3.3.3"
 port: 3030
 description: >-
   Tracearr watches your media servers in real time: who is streaming what,
@@ -29,27 +29,4 @@ icon: https://raw.githubusercontent.com/connorgallopo/Tracearr/main/assets/logo.
 repo: https://github.com/lee-antics/lee-umbrel-apps
 gallery: []
 releaseNotes: >-
-  Tracearr 3.3.2:
-    Improved:
-      - Docker images are smaller: pnpm, its package caches and web source maps no longer ship in them
-    Fixes:
-      - Fresh supervised installs start again, and one that failed to start on 3.3.1 finishes setup on its next start
-      - Supervised installs no longer log a failed TimescaleDB extension update on every start
-      - Tofa titles with a missing or pre-2015 added date no longer create decades of empty library history
-      - Codec and resolution title totals no longer count a title twice when it has versions in two codecs or resolutions
-    Notes:
-      - Existing installs remove library history dated before 2015 on their own after upgrading, no action needed
-
-
-  Tracearr 3.3.1:
-    Fixes:
-      - Music library sync no longer fails when an artist or album tag contains a null byte
-      - Plays over time charts drop to zero on days without plays instead of drawing across them
-      - Newsletter album art shows square and uncropped instead of cut to a movie poster shape
-      - Long IPv6 addresses stay inside the history IP column instead of running over the next columns
-      - Date formats keep weekday and month names in your language, and the list offers every format your language has
-    Security:
-      - Docker images move to Node 26.15.0 for its security fixes, and the main image no longer ships npm
-
-
-  Full release notes can be found at https://github.com/connorgallopo/Tracearr/releases/tag/v3.3.2
+  Tracearr 3.3.3.
