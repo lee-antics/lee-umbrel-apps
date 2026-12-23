@@ -5,7 +5,7 @@ storage:
 name: Tracearr
 tagline: Monitoring for Plex, Jellyfin, Emby and Tofa
 category: media
-version: "3.3.3"
+version: "3.4.0"
 port: 3030
 description: >-
   Tracearr watches your media servers in real time: who is streaming what,
@@ -29,4 +29,26 @@ icon: https://raw.githubusercontent.com/connorgallopo/Tracearr/main/assets/logo.
 repo: https://github.com/lee-antics/lee-umbrel-apps
 gallery: []
 releaseNotes: >-
-  Tracearr 3.3.3.
+  Tracearr 3.4.0:
+    New:
+      - Activity has an Hours Over Time chart beside Plays Over Time, split by media type and linked on hover
+      - Bandwidth shows peak combined bitrate over time and the hours spent at each bitrate, for remote or all streams
+      - Automations can act when a viewer has played for hours without a break, with a template that stops the stream
+    Improved:
+      - Activity's Plays Over Time draws a year and all time in months, and custom ranges in days, weeks or months by length
+      - New episodes of a show that arrive together send one media added message per season, not one per episode
+    Fixes:
+      - Concurrent Streams counts a stream in every part of the chart it runs through, and includes streams still playing
+      - Concurrent Streams cuts days in your timezone and shows times with no streams as zero
+      - Concurrent Streams counts a stream paused for days for its first 24 hours only
+      - Averages under the live Dashboard cards no longer spill out of the card
+      - The scale on narrow live Dashboard cards no longer jumps on every poll
+      - JSON webhooks for violations and automation alerts fill data.session with the stream, which was always null
+      - Supervised installs no longer log every database maintenance job as failed and put off the next one
+    Notes:
+      - The public API's /activity concurrent data and the mobile app get the same corrected Concurrent Streams numbers
+      - Media added rules now wait 2 minutes for more episodes of a show; change it on the trigger, 0 sends after each sync
+      - In merged media added messages, {{media.title}} is the season and {{media.episode}} is a range like 5-10 (docs)
+
+
+  Full release notes can be found at https://github.com/connorgallopo/Tracearr/releases/tag/v3.4.0
